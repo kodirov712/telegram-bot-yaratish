@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studiya</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f3efe6;--card:#fffdf8;--ink:#17302f;--mute:#5f706c;--line:#ddd6c6;--main:#0f4c4a;--on:#fff;--hot:#b3263a;--soft:#e3ebe4;--glow:#bfdcd2;--edge:#d3cab6;--mainedge:#07302f;--hotedge:#74121f;--onhot:#fff}
+.dark{--bg:#0e1c1c;--card:#172a2a;--ink:#f0ece1;--mute:#9fb0ab;--line:#294140;--main:#e3b34c;--on:#17201c;--hot:#f0697a;--soft:#213a38;--glow:#23504c;--edge:#0a1616;--mainedge:#99701b;--hotedge:#a03544;--onhot:#17201c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px 16px 120px;max-width:560px;margin:auto}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:left}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1{font:700 27px/1.15 Georgia,"Times New Roman",serif;margin:22px 0 14px;text-wrap:balance}
+h2{font-size:15px;font-weight:650;margin:24px 0 10px}
+.mute{color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top b{font-size:20px;font-variant-numeric:tabular-nums}
+.pill{background:var(--card);border-radius:99px;padding:10px 16px;font-weight:600;font-size:15px;box-shadow:0 4px 0 var(--edge)}
+.demo{background:var(--hot);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+.dark .demo{color:#17201c}
+#stage{height:270px;margin:-16px -16px 0;position:relative;touch-action:pan-y;cursor:grab;background:radial-gradient(ellipse 75% 60% at 50% 42%,var(--glow),transparent)}
+#stage[hidden]{display:none}
+#stage canvas{display:block;width:100%;height:100%}
+.home-top{position:absolute;z-index:2;top:14px;left:16px;right:16px}
+/* hajmli tugma va kartalar */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;perspective:700px;margin:12px 0 18px}
+.tile{background:var(--card);border-radius:18px;padding:16px 14px;box-shadow:inset 0 1px 0 #ffffff30,0 6px 0 var(--edge),0 14px 22px -8px #0006;transition:transform .18s,box-shadow .18s;transform:rotateX(8deg)}
+.tile b{display:block;font:700 18px/1.2 Georgia,serif;margin-bottom:4px}
+.tile span{display:block;font-size:13.5px;line-height:1.35;opacity:.85}
+.tile em{display:block;font-style:normal;font-weight:650;font-size:14px;margin-top:8px}
+.tile.on{background:var(--main);color:var(--on);--edge:var(--mainedge);transform:rotateX(0) translateZ(22px)}
+.tile.hot.on{background:var(--hot);--edge:var(--hotedge);color:var(--onhot)}
+.row{display:flex;align-items:center;gap:12px;width:100%;box-shadow:0 3px 0 var(--edge);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px}
+.row>i{font-style:normal;font-size:22px}
+.row div{flex:1;min-width:0}
+.row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
+textarea{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;resize:none;min-height:96px}
+input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;text-align:center;padding:10px;border-radius:9px;font-weight:600;font-size:15px}
+.seg .on{background:var(--card)}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;font-size:15px}
+.chip.on{border-color:var(--main);background:var(--main);color:var(--on)}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.scene header{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute)}
+.scene header span{flex:1}
+.scene header button{width:40px;height:36px;text-align:center;font-size:17px;border-radius:8px}
+.scene header button:disabled{opacity:.25}
+.scene textarea{border:0;padding:4px 0;min-height:52px;border-radius:0;background:none}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(18px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.go button{display:block;width:100%;max-width:528px;margin:auto;background:var(--main);color:var(--on);border-radius:14px;padding:16px;text-align:center;font-weight:700;box-shadow:inset 0 1px 0 #ffffff40,0 6px 0 var(--mainedge);transition:transform .1s,box-shadow .1s}
+.go button:active,.pill:active,.tile:active{transform:translateY(5px);box-shadow:0 1px 0 var(--edge)}
+.go button:disabled{opacity:.55}
+#toast{position:fixed;left:16px;right:16px;bottom:96px;max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 16px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.flat .home-top{position:static;margin-bottom:12px}
+.back{color:var(--mute);padding:6px 0;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage" hidden aria-hidden="true"></div>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+const tg = window.Telegram.WebApp, app = document.getElementById('app');
+tg.ready(); tg.expand();
+const theme = () => document.body.classList.toggle('dark', tg.colorScheme === 'dark');
+theme(); tg.onEvent('themeChanged', theme);
+
+const som = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + " so'm";
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const S = {page: 'home', kind: 'video', mode: 'topic', text: '', voiceText: '', draft: null, busy: false,
+  style: 'multfilm3d', voice: 'madina', music: 'iliq', format: '9:16'};
+let me, stage;
+
+let timer;
+function toast(t) {
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('on');
+  clearTimeout(timer); timer = setTimeout(() => el.classList.remove('on'), 4000);
+}
+async function api(path, body) {
+  let r, d;
+  try {
+    r = await fetch('/api/' + path, {method: body ? 'POST' : 'GET',
+      headers: {'X-Init-Data': tg.initData, 'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
+    d = await r.json();
+  } catch { throw Error("Aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring."); }
+  if (!r.ok) throw Error(d.error);
+  return d;
+}
+async function act(fn) {
+  if (S.busy) return;
+  S.busy = true; draw();
+  try { await fn(); } catch (e) { toast(e.message); }
+  S.busy = false; draw();
+}
+function go(page) { S.page = page; draw(); scrollTo(0, 0); }
+const back = () => go('home');
+tg.BackButton.onClick(back);
+
+const chips = (key, list) => `<div class="wrap">${list.map(o =>
+  `<button class="chip ${S[key] === o.id ? 'on' : ''}" aria-pressed="${S[key] === o.id}" data-set="${key}" data-val="${o.id}">${o.icon} ${esc(o.name)}</button>`).join('')}</div>`;
+const cta = (id, label, busy) => `<div class="go"><button id="${id}" ${S.busy ? 'disabled' : ''}>${S.busy ? busy : label}</button></div>`;
+const FORMATS = [{id: '9:16', icon: '📱', name: 'Vertikal'}, {id: '16:9', icon: '🖥', name: 'Gorizontal'}];
+const IDEAS = ["Bobo nevarasiga telefonga ko'p qaramaslikni o'rgatdi", "Nega osmon ko'k?", "Amir Temur haqida 5 ta fakt", "Onamga tug'ilgan kun tabrigi"];
+const STATUS = {queued: '⏳ Navbatda', running: '⚙️ Tayyorlanmoqda', done: '📩 Yuborish', failed: '↩️ Pul qaytdi'};
+const MODEL = {home: () => S.kind === 'premium' ? 'premium' : 'home', voice: () => 'voice', topup: () => 'topup', ref: () => 'ref', edit: () => null};
+const ICON = {video: '🎬', premium: '💎', voice: '🎙'};
+const videoPrice = () => S.draft.scenes.length * me.prices[S.kind];
+const voiceLen = () => S.voiceText.split(/\s+/).filter(Boolean).join(' ');
+const voicePrice = () => Math.ceil([...voiceLen()].length / 100) * me.prices.voice;
+
+const pages = {
+  home: () => `
+    <div class="top home-top"><div><div class="mute">Balans</div><b>${som(me.balance)}</b></div><button class="pill" data-go="topup">To'ldirish</button></div>
+    <h1 style="margin-top:4px">Nima haqida video yasaymiz?</h1>
+    <textarea id="text" maxlength="1200" aria-label="Video mavzusi" placeholder="${S.kind === 'video' && S.mode === 'text' ? "Matningizni yozing, diktor aynan shuni o'qiydi" : "Masalan: Bobo nevarasiga telefonga ko'p qaramaslikni o'rgatdi"}">${esc(S.text)}</textarea>
+    <div class="tiles">
+      <button class="tile ${S.kind === 'video' ? 'on' : ''}" aria-pressed="${S.kind === 'video'}" data-set="kind" data-val="video"><b>Rasmli video</b><span>Diktor ovozi, chizilgan sahnalar</span><em>Sahnasi ${som(me.prices.video)}</em></button>
+      <button class="tile hot ${S.kind === 'premium' ? 'on' : ''}" aria-pressed="${S.kind === 'premium'}" data-set="kind" data-val="premium"><b>Premium kino</b><span>Qahramonlar jonli, o'zi gapiradi</span><em>Sahnasi ${som(me.prices.premium)}</em></button>
+    </div>
+    ${S.kind === 'video' ? `<div class="seg"><button class="${S.mode === 'topic' ? 'on' : ''}" data-set="mode" data-val="topic">Mavzu beraman</button><button class="${S.mode === 'text' ? 'on' : ''}" data-set="mode" data-val="text">Matnim tayyor</button></div>` : ''}
+    ${S.text ? '' : `<h2>G'oya kerakmi?</h2><div class="wrap">${IDEAS.map(i => `<button class="chip" data-idea="${esc(i)}">${esc(i)}</button>`).join('')}</div>`}
+    ${me.history.length ? `<h2>Buyurtmalarim</h2>${me.history.map(h => `<button class="row" ${h.status === 'done' ? `data-resend="${h.id}"` : 'disabled'}><i>${ICON[h.kind]}</i><div><b>${esc(h.title)}</b><span class="mute">${som(h.price)}</span></div><em>${STATUS[h.status]}</em></button>`).join('')}` : ''}
+    <h2>Yana</h2>
+    <button class="row" data-go="voice"><i>🎙</i><div><b>Faqat ovoz</b><span class="mute">Matndan MP3, 100 belgi ${som(me.prices.voice)}</span></div></button>
+    ${me.ref_percent ? `<button class="row" data-go="ref"><i>🎁</i><div><b>Do'stni taklif qilish</b><span class="mute">Birinchi to'lovidan ${me.ref_percent}% sizga</span></div></button>` : ''}
+    ${cta('write', 'Buyurtma berish', 'Ssenariy yozilmoqda…')}`,
+
+  edit: () => `
+    <h1>${esc(S.draft.title)}</h1>
+    <p class="mute" style="margin-bottom:12px">Matnni o'zgartiring, sahnalarni suring yoki o'chiring. Narx sahnalar soniga bog'liq.</p>
+    ${S.draft.scenes.map((s, n) => `<section class="scene"><header><span>${n + 1}-sahna${S.kind === 'premium' ? ' · ' + esc(s.speaker) : ''}</span>
+      <button data-move="${n}" ${n ? '' : 'disabled'} aria-label="Yuqoriga">↑</button><button data-del="${n}" ${S.draft.scenes.length > 1 ? '' : 'disabled'} aria-label="O'chirish">✕</button></header>
+      <textarea data-scene="${n}" maxlength="${S.kind === 'premium' ? 120 : 400}" aria-label="${n + 1}-sahna matni">${esc(s.text)}</textarea></section>`).join('')}
+    ${S.kind === 'video' ? `<h2>Uslub</h2>${chips('style', me.styles)}<h2>Ovoz</h2>${chips('voice', me.voices)}` : ''}
+    <h2>Musiqa</h2>${chips('music', me.music)}<h2>Shakl</h2>${chips('format', FORMATS)}
+    ${cta('make', `Buyurtmani yuborish: ${som(videoPrice())}`, 'Yuborilmoqda…')}`,
+
+  voice: () => `
+    <h1>Matndan ovoz</h1>
+    <textarea id="vtext" maxlength="3000" aria-label="Matn" placeholder="O'qiladigan matnni yozing">${esc(S.voiceText)}</textarea>
+    <h2>Ovoz</h2>${chips('voice', me.voices)}
+    ${cta('speak', `MP3 olish: ${som(voicePrice())}`, 'Yuborilmoqda…')}`,
+
+  topup: () => `
+    <h1>Balansni to'ldirish</h1>
+    <div class="wrap">${[10000, 20000, 50000, 100000, 200000].filter(s => s >= me.min_topup).map(s => `<button class="chip" data-sum="${s}">${som(s)}</button>`).join('')}</div>
+    <h2>Boshqa summa</h2><input id="sum" inputmode="numeric" aria-label="Summa" placeholder="Kamida ${som(me.min_topup)}">
+    <p class="mute" style="margin-top:12px">Karta raqami bot chatiga keladi. O'tkazma chekini o'sha yerga yuborasiz.</p>
+    ${cta('pay', 'Davom etish', 'Yuborilmoqda…')}`,
+
+  ref: () => `
+    <h1>Do'stingiz to'lasa, sizga ${me.ref_percent}%</h1>
+    <p>Do'stingiz havolangiz orqali kirib, hisobini birinchi marta to'ldirganda bonus balansingizga tushadi.</p>
+    <h2>Taklif qilganlaringiz: ${me.invited}</h2><p class="mute" style="word-break:break-all">${esc(me.ref_link)}</p>
+    ${cta('share', 'Havolani ulashish', '')}`,
+};
+
+function draw() {
+  const y = scrollY;
+  app.innerHTML = (me.demo ? `<div class="demo">Sinov rejimi: video soxta rasm va ovozsiz chiqadi</div>` : '')
+    + (S.page !== 'home' && !tg.initData ? '<button class="back" data-back>← Orqaga</button>' : '') + pages[S.page]();
+  tg.BackButton[S.page === 'home' ? 'hide' : 'show']();
+  if (stage) stage.show(MODEL[S.page]());
+  document.querySelectorAll('textarea').forEach(fit);
+  scrollTo(0, y);
+}
+const fit = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
+const refresh = async () => { me = await api('me'); };
+const pay = sum => act(async () => {
+  if (!(sum >= me.min_topup)) throw Error('Eng kam summa: ' + som(me.min_topup));
+  await api('topup', {amount: sum}); tg.close();
+});
+const sent = async () => { await refresh(); S.page = 'home'; scrollTo(0, 0); toast("Qabul qilindi! Tayyor bo'lgach, bot chatiga keladi."); };
+
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'text') S.text = t.value;
+  if (t.id === 'vtext') { S.voiceText = t.value; document.getElementById('speak').textContent = `MP3 olish: ${som(voicePrice())}`; }
+  if (t.dataset.scene) S.draft.scenes[t.dataset.scene].text = t.value;
+  if (t.tagName === 'TEXTAREA') fit(t);
+});
+app.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || S.busy) return;
+  const d = b.dataset, sc = S.draft && S.draft.scenes;
+  if ('back' in d) back();
+  else if (d.go) go(d.go);
+  else if (d.set) { S[d.set] = d.val; draw(); }
+  else if (d.idea) { S.text = d.idea; draw(); }
+  else if (d.move) { const n = +d.move; [sc[n - 1], sc[n]] = [sc[n], sc[n - 1]]; draw(); }
+  else if (d.del) { sc.splice(+d.del, 1); draw(); }
+  else if (d.sum) pay(+d.sum);
+  else if (d.resend) act(async () => { await api('resend', {id: +d.resend}); toast('Bot chatiga yuborildi.'); });
+  else if (b.id === 'pay') pay(+document.getElementById('sum').value.replace(/\D/g, ''));
+  else if (b.id === 'write') act(async () => {
+    const r = await api('script', {kind: S.kind, mode: S.kind === 'premium' ? 'topic' : S.mode, text: S.text});
+    r.scenes.forEach((s, i) => s.i = i); S.draft = r; S.page = 'edit'; scrollTo(0, 0);
+  });
+  else if (b.id === 'make') act(async () => {
+    if (me.balance < videoPrice()) { S.page = 'topup'; throw Error(`Yana ${som(videoPrice() - me.balance)} kerak. Hisobni to'ldiring.`); }
+    await api('video', {draft: S.draft.id, scenes: sc.map(({i, text}) => ({i, text})), price: videoPrice(),
+      style: S.style, voice: S.voice, music: S.music, format: S.format});
+    S.text = ''; await sent();
+  });
+  else if (b.id === 'speak') act(async () => {
+    if (me.balance < voicePrice()) { S.page = 'topup'; throw Error("Balans yetarli emas. Hisobni to'ldiring."); }
+    await api('voice', {text: S.voiceText, voice: S.voice, price: voicePrice()}); S.voiceText = ''; await sent();
+  });
+  else if (b.id === 'share') tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(me.ref_link));
+});
+// tayyorlanayotgan ish bo'lsa, holatini yangilab turadi
+setInterval(async () => {
+  if (!me || S.busy || S.page !== 'home' || document.activeElement.tagName === 'TEXTAREA' || document.hidden || !me.history.some(h => h.status === 'queued' || h.status === 'running')) return;
+  try { await refresh(); if (S.page === 'home' && !S.busy) draw(); } catch {}
+}, 5000);
+// 3D alohida yuklanadi: telefon ko'tarmasa, ilova usiz ham ishlayveradi
+import('/stage.js').then(m => { stage = m.createStage(document.getElementById('stage')); if (me) draw(); })
+  .catch(() => { document.body.classList.add('flat'); });
+refresh().then(draw).catch(e => { app.innerHTML = `<h1>Ochilmadi</h1><p>${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
