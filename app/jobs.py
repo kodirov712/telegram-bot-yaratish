@@ -27,7 +27,7 @@ def cast(d):
     return "; ".join(f"{c['name']}: {c['look']}" for c in d["characters"])
 
 
-async def build_video(d, work, out):
+async def build_video(d, work, out, say):
     style = config.STYLES[d["style"]][2]
     who = f" Recurring characters, keep identical: {cast(d)}." if d["characters"] else ""
     gate = asyncio.Semaphore(3)
@@ -37,9 +37,12 @@ async def build_video(d, work, out):
             img, mp3 = work / f"{i}.img", work / f"{i}.mp3"
             prompt = f"{s['visual']}.{who} Style: {style}. No text, letters, logos or watermarks."
             words, _ = await asyncio.gather(ai.speak(s["text"], d["voice"], mp3), ai.make_image(prompt, d["format"], img))
+            await count()
             return img, mp3, words
 
+    count = counter(say, "🎨 Rasm va ovoz", len(d["scenes"]))
     parts = await gather_all([prepare(i, s) for i, s in enumerate(d["scenes"])])
+    await say("🎞 Montaj qilinmoqda, ozgina qoldi...")
     clips, lines, t = [], [], 0.0
     for i, ((img, mp3, words), s) in enumerate(zip(parts, d["scenes"])):
         clip = work / f"c{i}.mp4"
@@ -50,7 +53,7 @@ async def build_video(d, work, out):
     await media.assemble(clips, lines, d["format"], d["music"], out)
 
 
-async def build_premium(d, work, out):
+async def build_premium(d, work, out, say):
     ref = work / "ref.img"
     await ai.make_image(f"Character reference sheet on a plain background, full body, photorealistic cinematic look. {cast(d)}. "
                         "No text.", d["format"], ref)
@@ -64,10 +67,24 @@ async def build_premium(d, work, out):
                 f"Characters: {cast(d)}. {s['speaker']} says in Uzbek, with clear lip sync: \"{s['text']}\" "
                 "No other dialogue, no narrator, no on-screen text, no music. Cinematic, realistic, natural ambient sound.",
                 d["format"], ref, raw)
-            return clip, await media.normalize(raw, d["format"], clip)
+            n = await media.normalize(raw, d["format"], clip)
+            await count()
+            return clip, n
 
+    count = counter(say, "🎥 Kadrlar", len(d["scenes"]))
     clips = await gather_all([shot(i, s) for i, s in enumerate(d["scenes"])])
+    await say("🎞 Montaj qilinmoqda, ozgina qoldi...")
     await media.assemble([c for c, _ in clips], [], d["format"], d["music"], out)
+
+
+def counter(say, label, total):
+    done = 0
+
+    async def step():
+        nonlocal done
+        done += 1
+        await say(f"{label}: {done}/{total} {'🟩' * done}{'⬜' * (total - done)}")
+    return step
 
 
 async def gather_all(coros):
@@ -113,13 +130,21 @@ async def process(bot, jid):
     work = config.DATA / "work" / str(jid)
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
+    status = await tell(bot, j["user_id"], "⏳ Buyurtmangiz boshlandi...")
+
+    async def say(text):
+        try:
+            await status.edit_text(text)
+        except Exception:  # holat xabari videoga xalaqit bermasin
+            pass
+
     try:
         out = work / "final.mp4"
         if j["kind"] == "voice":
             out = work / "final.mp3"
             await ai.speak(d["text"], d["voice"], out)
         else:
-            await (build_premium if j["kind"] == "premium" else build_video)(d, work, out)
+            await (build_premium if j["kind"] == "premium" else build_video)(d, work, out, say)
         shutil.move(out, out_path(j))
         db.finish_job(jid)
     except Exception as e:
@@ -133,6 +158,11 @@ async def process(bot, jid):
         return
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        if status:
+            try:
+                await status.delete()
+            except Exception:
+                pass
     for i in range(3):
         try:
             await deliver(bot, db.job(jid))

@@ -166,7 +166,7 @@ const pages = {
 
 function draw() {
   const y = scrollY;
-  app.innerHTML = (me.demo ? `<div class="demo">Sinov rejimi: video soxta rasm va ovozsiz chiqadi</div>` : '')
+  app.innerHTML = (me.demo ? `<div class="demo">Namuna rejimi: rasmlar hali mavzuga bog'liq emas</div>` : '')
     + (S.page !== 'home' && !tg.initData ? '<button class="back" data-back>← Orqaga</button>' : '') + pages[S.page]();
   tg.BackButton[S.page === 'home' ? 'hide' : 'show']();
   if (stage) stage.show(MODEL[S.page]());

@@ -18,8 +18,8 @@ WEBHOOK = os.getenv("WEBHOOK") == "1"  # Telegram o'zi chaqiradi: uxlab qolgan b
 LITE = os.getenv("LITE") == "1"  # kuchsiz server: kichikroq video, kamroq xotira
 TELEGRAM_API = os.getenv("TELEGRAM_API", "")  # faqat test yoki o'z Bot API serveri uchun
 
-DEMO = os.getenv("DEMO", "1") == "1"
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+DEMO = not GEMINI_API_KEY or os.getenv("FORCE_DEMO") == "1"  # kalit qo'yilsa, haqiqiy rejim o'zi yoqiladi
 GEMINI_BASE_URL = os.getenv("GEMINI_BASE_URL", "")
 TEXT_MODEL = os.getenv("TEXT_MODEL") or "gemini-helium"
 IMAGE_MODEL = os.getenv("IMAGE_MODEL") or "gemini-3.1-flash-lite-image"
@@ -32,7 +32,9 @@ MAX_TOPUP = 10_000_000
 PRICE_SCENE = _int("PRICE_SCENE", 1000)
 PRICE_PREMIUM_SCENE = _int("PRICE_PREMIUM_SCENE", 16000)
 PRICE_VOICE_100 = _int("PRICE_VOICE_100", 100)
-WELCOME_BONUS = _int("WELCOME_BONUS", 0)
+# Namuna rejimida hammaga soxta balans; haqiqiy rejimda sovg'a START_GIFT, adminlarga esa sinash uchun 50 000
+START_GIFT = 50000 if DEMO else _int("START_GIFT", 0)
+ADMIN_GIFT = 50000
 REF_PERCENT = _int("REF_PERCENT", 10)
 
 BOT_NAME = os.getenv("BOT_NAME") or "Kadr Studio"
@@ -48,7 +50,7 @@ MAX_DRAFTS_PER_DAY = 30
 MAX_ACTIVE_JOBS = 2
 
 STYLES = {
-    "multfilm3d": ("🧸", "3D multfilm", "high quality 3D animated family film look, soft global illumination, expressive characters"),
+    "multfilm3d": ("🧸", "3D multfilm", "high-end 3D CGI animated feature film still, detailed character modelling, big expressive eyes, subsurface skin, realistic fabric and hair, soft global illumination, volumetric light, rich colors, sharp focus"),
     "miniatura": ("🕌", "Sharq miniatyurasi", "Central Asian Timurid miniature painting, gold leaf, ornate patterns, flat perspective"),
     "akvarel": ("🎨", "Akvarel", "delicate watercolor illustration on textured paper, soft edges"),
     "kino": ("🎞", "Kino", "cinematic photorealistic film still, dramatic lighting, shallow depth of field"),
@@ -66,7 +68,7 @@ VOICES = {
     "sardor": ("👨", "Sardor", "uz-UZ-SardorNeural"),
 }
 MUSIC = {"yoq": ("🔇", "Musiqasiz"), "iliq": ("🌤", "Iliq"), "sirli": ("🌙", "Sirli"), "quvnoq": ("🎈", "Quvnoq")}
-FORMATS = {"9:16": (480, 854), "16:9": (854, 480)} if LITE else {"9:16": (720, 1280), "16:9": (1280, 720)}
+FORMATS = {"9:16": (576, 1024), "16:9": (1024, 576)} if LITE else {"9:16": (720, 1280), "16:9": (1280, 720)}
 
 
 def check():
@@ -78,7 +80,5 @@ def check():
         err.append("ADMIN_IDS yozilmagan (busiz to'lovlarni hech kim tasdiqlay olmaydi)")
     if not WEBAPP_URL.startswith("https://") and not TELEGRAM_API:
         err.append("WEBAPP_URL https:// bilan boshlanishi kerak")
-    if not DEMO and not GEMINI_API_KEY:
-        err.append("DEMO=0, lekin GEMINI_API_KEY yozilmagan")
     if err:
         raise SystemExit("❌ .env faylini to'g'rilang:\n - " + "\n - ".join(err))

@@ -1,4 +1,5 @@
 import asyncio
+import gzip
 import hashlib
 import logging
 
@@ -18,6 +19,12 @@ from .web import make_app
 async def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     config.check()
+    try:  # aiohttp siqilgan nusxani o'zi tanlaydi: telefon 4 barobar kam yuklaydi
+        for f in ("stage.js", "index.html"):
+            f = config.ROOT / "webapp" / f
+            f.with_name(f.name + ".gz").write_bytes(gzip.compress(f.read_bytes()))
+    except OSError:
+        pass
     db.init()
     session = AiohttpSession(api=TelegramAPIServer.from_base(config.TELEGRAM_API)) if config.TELEGRAM_API else None
     bot = Bot(config.BOT_TOKEN, session=session, default=DefaultBotProperties(parse_mode="HTML"))

@@ -1,5 +1,5 @@
 # Bepul sinov uchun: https://render.com/deploy?repo=https://github.com/kodirov712/telegram-bot-yaratish
-# Bepul serverda fayllar saqlanmaydi, shuning uchun bu yerda faqat DEMO rejimi.
+# Bepul serverda fayllar saqlanmaydi, shuning uchun mijozlardan pul olmang.
 services:
   - type: web
     name: video-bot
@@ -12,13 +12,11 @@ services:
         sync: false
       - key: ADMIN_IDS
         sync: false
-      - key: DEMO
-        value: "1"
+      - key: GEMINI_API_KEY # bo'sh bo'lsa namuna rejimi
+        sync: false
       - key: WEBHOOK
         value: "1"
       - key: LITE
         value: "1"
       - key: WORKERS
         value: "1"
-      - key: WELCOME_BONUS
-        value: "50000"

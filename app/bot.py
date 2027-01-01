@@ -153,7 +153,7 @@ async def admin(m: Message):
                    f"💰 Tushum: {som(s['income'])} (30 kunda {som(s['income30'])})\n🧾 Tekshirilmagan cheklar: {s['review']}\n"
                    f"🎬 Tayyor: {s['done']}, xato: {s['failed']}\n🏦 Foydalanuvchilar balansida: {som(s['owed'])}\n\n"
                    "Balansni qo'lda o'zgartirish:\n<code>/qosh ID SUMMA</code> (ayirish uchun minus bilan)"
-                   + ("\n\n🧪 <b>DEMO rejimi yoqilgan</b>: AI ishlamaydi." if config.DEMO else ""))
+                   + ("\n\n🧪 <b>Namuna rejimi</b>: GEMINI_API_KEY qo'yilmagan." if config.DEMO else ""))
 
 
 @router.message(Command("qosh"), is_admin)

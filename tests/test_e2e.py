@@ -8,7 +8,7 @@ TOKEN = "123456:TESTTESTTESTTESTTESTTESTTESTTESTTES"
 TMP = tempfile.mkdtemp()
 KEEP = os.getenv("KEEP")  # tayyor videolarni shu papkaga saqlash
 os.environ.update(BOT_TOKEN=TOKEN, ADMIN_IDS="1", WEBAPP_URL="https://example.test", TELEGRAM_API="http://127.0.0.1:9101",
-                  GEMINI_BASE_URL="http://127.0.0.1:9102", GEMINI_API_KEY="k", DEMO="0", PORT="9100", DATA_DIR=TMP, WELCOME_BONUS="0",
+                  GEMINI_BASE_URL="http://127.0.0.1:9102", GEMINI_API_KEY="k", PORT="9100", DATA_DIR=TMP,
                   PRICE_SCENE="1000", PRICE_PREMIUM_SCENE="16000", PRICE_VOICE_100="100", MIN_TOPUP="10000", REF_PERCENT="10",
                   NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

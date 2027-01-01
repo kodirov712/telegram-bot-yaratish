@@ -53,8 +53,9 @@ def ensure_user(uid, name, ref_by=None):
     with con:
         ref = ref_by if ref_by != uid and ref_by and one("SELECT 1 FROM users WHERE id=?", ref_by) else None
         cur = con.execute("INSERT OR IGNORE INTO users(id,name,ref_by) VALUES(?,?,?)", (uid, name, ref))
-        if cur.rowcount and config.WELCOME_BONUS:
-            _add(uid, config.WELCOME_BONUS, "sovg'a")
+        gift = max(config.START_GIFT, config.ADMIN_GIFT if uid in config.ADMIN_IDS else 0)
+        if cur.rowcount and gift:
+            _add(uid, gift, "sovg'a")
         if not cur.rowcount:
             con.execute("UPDATE users SET name=? WHERE id=?", (name, uid))
     return one("SELECT * FROM users WHERE id=?", uid)

@@ -55,7 +55,7 @@ async def write_script(mode: str, text: str) -> dict:
     if config.DEMO:
         parts = [p.strip() for p in text.replace("!", ".").replace("?", ".").split(".") if p.strip()][:10]
         if mode != "text":
-            parts = [f"{text[:80]}", "Bu sinov rejimidagi ikkinchi sahna", "Haqiqiy ssenariyni AI yozadi"]
+            parts = [text[:100], "Bu namuna video. Rasmlar hozircha mavzuga bog'liq emas.", "Sun'iy intellekt ulangach, har bir sahna sizning mavzuingizga qarab chiziladi."]
         who = "Qahramon" if mode == "premium" else "Diktor"
         return {"title": text[:50], "characters": [{"name": who, "look": "demo"}],
                 "scenes": [{"speaker": who, "text": p, "visual": "demo"} for p in parts]}
@@ -125,8 +125,16 @@ async def make_clip(prompt: str, fmt: str, ref: Path, out: Path):
 async def speak(text: str, voice: str, out: Path) -> list:
     """MP3 yozadi va so'zlar vaqtini qaytaradi: [(boshlanish, tugash, so'z)]."""
     if config.DEMO:
-        await media.silence(out, max(1.5, len(text.split()) * 0.4))
-        return []
+        try:
+            return await _tts(text, voice, out, 1)
+        except Exception as e:
+            log.warning("namuna ovozi olinmadi: %s", e)
+            await media.silence(out, max(1.5, len(text.split()) * 0.4))
+            return []
+    return await _tts(text, voice, out, 3)
+
+
+async def _tts(text, voice, out, tries):
     import edge_tts
 
     async def go():
@@ -139,4 +147,4 @@ async def speak(text: str, voice: str, out: Path) -> list:
                     s = c["offset"] / 1e7
                     words.append((s, s + c["duration"] / 1e7, c["text"]))
         return words
-    return await _retry(go, 3)
+    return await _retry(go, tries)

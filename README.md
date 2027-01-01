@@ -28,7 +28,7 @@ Token va kalitni hech kimga yubormang, faqat `.env` ga yozing.
 ## 2. Ishga tushirish (serverda)
 ```bash
 cp .env.example .env
-nano .env                      # qiymatlarni yozing, hozircha DEMO=1 qolsin
+nano .env                      # qiymatlarni yozing, GEMINI_API_KEY hozircha bo'sh qolsin
 docker compose up -d --build
 docker compose logs -f         # "ishga tushdi" yozuvi chiqadi
 ```
@@ -44,10 +44,10 @@ Kompyuterda, Dockersiz: Python 3.13 va ffmpeg o'rnating, `pip install -r require
 Vaqtinchalik https manzil: `cloudflared tunnel --url http://localhost:8080`.
 
 ## 3. Haqiqiy rejimga o'tish
-1. DEMO rejimida to'ldirish, chek yuborish, tasdiqlash va video olishni sinang.
+1. Namuna rejimida to'ldirish, chek yuborish, tasdiqlash va video olishni sinang.
 2. Google narxlarini ko'ring: https://ai.google.dev/gemini-api/docs/pricing. `PRICE_*` qiymatlarini foyda qoladigan qilib qo'ying.
 3. Google hisobida oylik xarajat chegarasini belgilang.
-4. `DEMO=0` qiling va `docker compose up -d` ni qayta bering.
+4. `GEMINI_API_KEY` ni yozing va `docker compose up -d` ni qayta bering.
 
 ## Admin
 - `/admin`: statistika

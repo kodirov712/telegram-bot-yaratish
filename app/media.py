@@ -1,5 +1,6 @@
 """FFmpeg bilan ishlash: sahnalar, subtitr, musiqa."""
 import asyncio
+import shutil
 import wave
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import numpy as np
 
 from . import config
 
-FPS = 25
+FPS = 20 if config.LITE else 25
 
 
 async def run(*args, cwd=None) -> str:
@@ -36,17 +37,20 @@ async def duration(p: Path) -> float:
 
 ENC = [*(["-threads", "1"] if config.LITE else []), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2"]
+# oraliq bo'laklar tez yoziladi, yakuniy video ENC bilan siqiladi
+DRAFT = [x if x != "veryfast" else "ultrafast" for x in ENC]
+DRAFT[DRAFT.index("-crf") + 1] = "17"
 
 
 async def scene(img: Path, audio: Path, fmt: str, i: int, out: Path) -> float:
     """Rasmni sekin yaqinlashtirib/uzoqlashtirib, ovoz bilan birlashtiradi."""
     w, h = config.FORMATS[fmt]
-    k = 1 if config.LITE else 2  # kattaroq rasmda yaqinlashtirish silliqroq chiqadi
+    k = 1.5 if config.LITE else 2  # kattaroq rasmda yaqinlashtirish silliqroq chiqadi
     n = round((await duration(audio) + 0.35) * FPS)
     z = f"1+0.12*on/{n}" if i % 2 == 0 else f"1.12-0.12*on/{n}"
-    vf = (f"scale={w*k}:{h*k}:force_original_aspect_ratio=increase,crop={w*k}:{h*k},"
+    vf = (f"scale={w*k:.0f}:{h*k:.0f}:force_original_aspect_ratio=increase,crop={w*k:.0f}:{h*k:.0f},"
           f"zoompan=z='{z}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d={n}:s={w}x{h}:fps={FPS},setsar=1")
-    await ff("-i", img, "-i", audio, "-vf", vf, "-af", "apad", "-frames:v", n, "-t", n / FPS, *ENC, out)
+    await ff("-i", img, "-i", audio, "-vf", vf, "-af", "apad", "-frames:v", n, "-t", n / FPS, *DRAFT, out)
     return n / FPS
 
 
@@ -57,7 +61,7 @@ async def normalize(src: Path, fmt: str, out: Path) -> float:
     extra = [] if has_audio.strip() else ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
     await ff("-i", src, *extra, "-map", "0:v:0", "-map", "0:a:0" if not extra else "1:a:0",
              "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={FPS}",
-             "-af", "apad", "-t", f"{d:.3f}", *ENC, out)
+             "-af", "apad", "-t", f"{d:.3f}", *DRAFT, out)
     return d
 
 
@@ -169,19 +173,15 @@ def music_file(name: str) -> Path:
 
 # --- sinov rejimi ---
 async def demo_image(out: Path, fmt: str):
-    w, h = config.FORMATS[fmt]
-    sub = f"{out.name}.ass"
-    write_ass(out.parent / sub, [(0, 5, "DEMO")], fmt)
-    f = out.parent / sub
-    f.write_text(f.read_text("utf-8").replace("{\\fscx92", "{\\an5\\fscx92"), "utf-8")  # ekran o'rtasiga
-    await ff("-f", "lavfi", "-i", f"gradients=s={w}x{h}:c0=0x0f4c4a:c1=0xb3263a:n=2:seed={hash(out.name) % 999}", "-vf",
-             f"ass={sub}", "-frames:v", "1", "-f", "image2", "-c:v", "png", out.name, cwd=out.parent)
+    """Tayyor 3D namuna rasmlardan biri."""
+    n = int("".join(c for c in out.name if c.isdigit()) or 0) % 5
+    shutil.copy(config.ROOT / "webapp" / "demo" / f"{n}.jpg", out)
 
 
 async def demo_clip(out: Path, fmt: str):
-    img = out.with_suffix(".demo.png")
+    img = out.with_suffix(".demo")
     await demo_image(img, fmt)
-    await ff("-loop", "1", "-i", img, "-t", "3", "-r", FPS, "-pix_fmt", "yuv420p", out)
+    await ff("-f", "image2", "-loop", "1", "-i", img, "-t", "3", "-r", FPS, "-vf", "scale=576:-2", "-pix_fmt", "yuv420p", out)
 
 
 async def silence(out: Path, sec: float):

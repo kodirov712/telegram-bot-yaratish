@@ -93,7 +93,7 @@ export function createStage(el) {
   el.addEventListener('pointerdown', e => { last = e.clientX; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => { if (last !== undefined) { dx = (e.clientX - last) * .012; spin += dx; last = e.clientX; if (still) frame(0); } });
   for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { last = undefined; });
-  const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setSize(w, h); cam.aspect = w / h; cam.position.set(0, .9, Math.max(8, 9.2 / cam.aspect)); cam.lookAt(0, -.05, 0); if (still) frame(0); };
+  const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setSize(w, h); cam.aspect = w / h; cam.position.set(0, .9, Math.max(8, 9.2 / cam.aspect)); cam.lookAt(0, -.05, 0); cam.updateProjectionMatrix(); if (still) frame(0); };
   new ResizeObserver(size).observe(el);
   function frame(ms) {
     raf = 0; const t = still ? 1 : ms / 1000;
