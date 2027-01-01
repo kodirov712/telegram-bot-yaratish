@@ -13,11 +13,28 @@ s = re.sub(rf"^{sys.argv[1]}=.*$", lambda _: f"{sys.argv[1]}={os.environ['V']}",
 open(".env", "w", encoding="utf-8").write(s)
 P
 }
-[ -z "${BOT_TOKEN:-}" ] || put BOT_TOKEN "$BOT_TOKEN"
-[ -z "${ADMIN_ID:-}" ] || put ADMIN_IDS "$ADMIN_ID"
+# bot username'ini chiqaradi; kod noto'g'ri bo'lsa xato qaytaradi
+bot_name() { T="$1" python3 - <<'P' 2>/dev/null
+import json, os, urllib.request
+api = os.getenv("TELEGRAM_API") or "https://api.telegram.org"
+print(json.load(urllib.request.urlopen(f"{api}/bot{os.environ['T']}/getMe", timeout=20))["result"]["username"])
+P
+}
+TOKEN=$(get BOT_TOKEN)
+until [ -n "$TOKEN" ] && NAME=$(bot_name "$TOKEN"); do
+  [ -z "$TOKEN" ] || echo "❌ Bu kod to'g'ri kelmadi. BotFather bergan kodni to'liq nusxalang."
+  read -rp "1) Bot kodi (BotFather bergan): " TOKEN </dev/tty; TOKEN="${TOKEN//[[:space:]]/}"
+done
+put BOT_TOKEN "$TOKEN"
+echo "✅ Bot topildi: @$NAME"
+ID=$(get ADMIN_IDS)
+until [[ "$ID" =~ ^[0-9]{5,15}(,[0-9]{5,15})*$ ]]; do
+  read -rp "2) ID raqamingiz (@userinfobot bergan): " ID </dev/tty; ID="${ID//[[:space:]]/}"
+done
+put ADMIN_IDS "$ID"
 if [ "$(get CARD_NUMBER)" = "8600 0000 0000 0000" ]; then
-  read -rp "Karta raqamingiz: " c </dev/tty; put CARD_NUMBER "$c"
-  read -rp "Kartadagi ism familiya: " c </dev/tty; put CARD_OWNER "$c"
+  read -rp "3) Karta raqamingiz: " c </dev/tty; put CARD_NUMBER "$c"
+  read -rp "4) Kartadagi ism familiya: " c </dev/tty; put CARD_OWNER "$c"
 fi
 echo ">>> Dasturlar o'rnatilmoqda (5-10 daqiqa)..."
 export DEBIAN_FRONTEND=noninteractive
@@ -31,7 +48,7 @@ put WEBAPP_URL "https://$HOST"
 docker compose up -d --build
 for _ in $(seq 30); do
   if docker compose logs bot 2>&1 | grep -q "ishga tushdi"; then
-    echo; echo "✅ TAYYOR! Telegramda botingizni ochib, /start bosing."; exit 0
+    echo; echo "✅ TAYYOR! Telegramda @$NAME ni ochib, /start bosing."; exit 0
   fi
   sleep 2
 done

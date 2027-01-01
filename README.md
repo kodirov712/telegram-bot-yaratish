@@ -1,24 +1,11 @@
 # Kadr Studio: mavzudan video yasaydigan Telegram bot
 
 ## Telefondan o'rnatish (eng oson)
-1. `video-bot.zip` ni o'z botingizga Telegram orqali yuboring (bot yoqilmagan paytda).
-2. Yangi Ubuntu 24.04 serveriga Termius ilovasi bilan kiring va quyidagini to'liq nusxalab qo'ying:
+Yangi Ubuntu 24.04 serveriga Termius ilovasi bilan `root` bo'lib kiring va shuni qo'ying:
 ```bash
-cat > /root/o.py <<'X'
-import json,os,subprocess,sys,urllib.request as u,zipfile
-A=os.getenv("TG","https://api.telegram.org")
-t=input("Bot kodi: ").strip();i=input("ID raqamingiz: ").strip()
-r=json.load(u.urlopen(f"{A}/bot{t}/getUpdates"))["result"]
-d=[m["message"]["document"] for m in r if str(m.get("message",{}).get("from",{}).get("id"))==i and "document" in m["message"]]
-if not d: sys.exit("Avval video-bot.zip ni botingizga yuboring")
-p=json.load(u.urlopen(f"{A}/bot{t}/getFile?file_id="+d[-1]["file_id"]))["result"]["file_path"]
-open("v.zip","wb").write(u.urlopen(f"{A}/file/bot{t}/{p}").read())
-zipfile.ZipFile("v.zip").extractall(".")
-sys.exit(subprocess.call(["bash","video-bot/setup.sh"],env={**os.environ,"BOT_TOKEN":t,"ADMIN_ID":i}))
-X
-cd /root && python3 o.py
+apt update; apt install -y git; git clone https://github.com/kodirov712/telegram-bot-yaratish bot; bash bot/setup.sh
 ```
-Yangilash ham shunday: yangi zip yuborishdan oldin `cd /root/video-bot && docker compose stop` qiling.
+Yangilash: `cd /root/bot && git pull && bash setup.sh`. Sozlama va balanslar saqlanib qoladi.
 
 3D sahna manbasi: `webapp/src/stage.js`, yig'ish: `npm i three esbuild && npx esbuild webapp/src/stage.js --bundle --minify --format=esm --outfile=webapp/stage.js`.
 
