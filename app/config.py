@@ -11,9 +11,11 @@ def _int(name, default):
     return int(os.getenv(name) or default)
 
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "").replace(" ", "").split(",") if x]
-WEBAPP_URL = os.getenv("WEBAPP_URL", "").rstrip("/")
+WEBAPP_URL = (os.getenv("WEBAPP_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").rstrip("/")
+WEBHOOK = os.getenv("WEBHOOK") == "1"  # Telegram o'zi chaqiradi: uxlab qolgan bepul server xabar kelganda uyg'onadi
+LITE = os.getenv("LITE") == "1"  # kuchsiz server: kichikroq video, kamroq xotira
 TELEGRAM_API = os.getenv("TELEGRAM_API", "")  # faqat test yoki o'z Bot API serveri uchun
 
 DEMO = os.getenv("DEMO", "1") == "1"
@@ -64,7 +66,7 @@ VOICES = {
     "sardor": ("👨", "Sardor", "uz-UZ-SardorNeural"),
 }
 MUSIC = {"yoq": ("🔇", "Musiqasiz"), "iliq": ("🌤", "Iliq"), "sirli": ("🌙", "Sirli"), "quvnoq": ("🎈", "Quvnoq")}
-FORMATS = {"9:16": (720, 1280), "16:9": (1280, 720)}
+FORMATS = {"9:16": (480, 854), "16:9": (854, 480)} if LITE else {"9:16": (720, 1280), "16:9": (1280, 720)}
 
 
 def check():

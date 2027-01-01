@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import logging
 
 from aiogram import Bot, Dispatcher
@@ -6,6 +7,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.client.telegram import TelegramAPIServer
 from aiogram.types import BotCommand, MenuButtonWebApp, WebAppInfo
+from aiogram.webhook.aiohttp_server import SimpleRequestHandler
 from aiohttp import web
 
 from . import config, db, jobs
@@ -23,17 +25,26 @@ async def main():
     await bot.set_my_commands([BotCommand(command="start", description="Boshlash"),
                                BotCommand(command="balans", description="Balans va to'ldirish"),
                                BotCommand(command="qoidalar", description="Foydalanish qoidalari")])
-    await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Studiya", web_app=WebAppInfo(url=config.WEBAPP_URL + "/")))
-    runner = web.AppRunner(make_app(bot, me.username), access_log=None)
+    await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Boshlash", web_app=WebAppInfo(url=config.WEBAPP_URL + "/")))
+    dp = Dispatcher()
+    dp.include_router(router)
+    app = make_app(bot, me.username)
+    secret = hashlib.sha256(b"webhook" + config.BOT_TOKEN.encode()).hexdigest()
+    if config.WEBHOOK:
+        SimpleRequestHandler(dp, bot, secret_token=secret).register(app, path="/telegram")
+    runner = web.AppRunner(app, access_log=None)
     await runner.setup()
     await web.TCPSite(runner, config.HOST, config.PORT).start()
     await jobs.recover(bot)
     tasks = [asyncio.create_task(jobs.worker(bot)) for _ in range(config.WORKERS)]
-    dp = Dispatcher()
-    dp.include_router(router)
     logging.info("@%s ishga tushdi%s", me.username, " (DEMO rejimi)" if config.DEMO else "")
     try:
-        await dp.start_polling(bot)
+        if config.WEBHOOK:
+            await bot.set_webhook(config.WEBAPP_URL + "/telegram", secret_token=secret, allowed_updates=dp.resolve_used_update_types())
+            await asyncio.Event().wait()
+        else:
+            await bot.delete_webhook()
+            await dp.start_polling(bot)
     finally:
         for t in tasks:
             t.cancel()

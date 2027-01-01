@@ -1,5 +1,5 @@
 """Butun bot soxta Telegram va soxta Gemini serverlari bilan sinovdan o'tadi (internet va pul kerak emas).
-Ishga tushirish: python tests/test_e2e.py"""
+Ishga tushirish: python tests/test_e2e.py   (bepul server rejimi: WEBHOOK=1 LITE=1 python tests/test_e2e.py)"""
 import asyncio, base64, hashlib, hmac, json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 from urllib.parse import urlencode
@@ -99,9 +99,20 @@ def user(i):
     return {"id": i, "is_bot": False, "first_name": f"U<{i}>"}
 
 
+async def send(u):
+    """Yangilikni polling navbatiga yoki webhook manziliga beradi."""
+    if not config.WEBHOOK:
+        return await updates.put(u)
+    hook = next(p for m, p in calls if m == "setWebhook")
+    async with aiohttp.ClientSession() as s:
+        for sec, code in (("x", 401), (hook["secret_token"], 200)):
+            async with s.post("http://127.0.0.1:9100/telegram", json=u, headers={"X-Telegram-Bot-Api-Secret-Token": sec}) as r:
+                assert r.status == code, r.status
+
+
 async def push(i, **msg):
     uid_n[0] += 1
-    await updates.put({"update_id": uid_n[0], "message": {"message_id": uid_n[0], "date": 1, "from": user(i), "chat": {"id": i, "type": "private"}, **msg}})
+    await send({"update_id": uid_n[0], "message": {"message_id": uid_n[0], "date": 1, "from": user(i), "chat": {"id": i, "type": "private"}, **msg}})
 
 
 async def cmd(i, text):
@@ -110,7 +121,7 @@ async def cmd(i, text):
 
 async def press(i, data):
     uid_n[0] += 1
-    await updates.put({"update_id": uid_n[0], "callback_query": {"id": "1", "from": user(i), "chat_instance": "1", "data": data,
+    await send({"update_id": uid_n[0], "callback_query": {"id": "1", "from": user(i), "chat_instance": "1", "data": data,
                        "message": {"message_id": 1, "date": 1, "chat": {"id": i, "type": "private"}}}})
 
 

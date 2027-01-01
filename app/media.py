@@ -26,23 +26,25 @@ async def run(*args, cwd=None) -> str:
 
 
 def ff(*args, cwd=None):
-    return run("ffmpeg", "-v", "error", "-y", *args, cwd=cwd)
+    lite = ["-threads", "1", "-filter_threads", "1", "-filter_complex_threads", "1"] if config.LITE else []
+    return run("ffmpeg", "-v", "error", "-y", *lite, *args, cwd=cwd)
 
 
 async def duration(p: Path) -> float:
     return float(await run("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p))
 
 
-ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+ENC = [*(["-threads", "1"] if config.LITE else []), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2"]
 
 
 async def scene(img: Path, audio: Path, fmt: str, i: int, out: Path) -> float:
     """Rasmni sekin yaqinlashtirib/uzoqlashtirib, ovoz bilan birlashtiradi."""
     w, h = config.FORMATS[fmt]
+    k = 1 if config.LITE else 2  # kattaroq rasmda yaqinlashtirish silliqroq chiqadi
     n = round((await duration(audio) + 0.35) * FPS)
     z = f"1+0.12*on/{n}" if i % 2 == 0 else f"1.12-0.12*on/{n}"
-    vf = (f"scale={w*2}:{h*2}:force_original_aspect_ratio=increase,crop={w*2}:{h*2},"
+    vf = (f"scale={w*k}:{h*k}:force_original_aspect_ratio=increase,crop={w*k}:{h*k},"
           f"zoompan=z='{z}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d={n}:s={w}x{h}:fps={FPS},setsar=1")
     await ff("-i", img, "-i", audio, "-vf", vf, "-af", "apad", "-frames:v", n, "-t", n / FPS, *ENC, out)
     return n / FPS
@@ -89,7 +91,7 @@ def chunks(text: str, words: list, length: float) -> list:
 
 
 def write_ass(path: Path, lines: list, fmt: str):
-    w, h = config.FORMATS[fmt]
+    w, h = (720, 1280) if fmt == "9:16" else (1280, 720)  # subtitr o'lchovi; videoga libass moslaydi
     size, margin = (62, 290) if h > w else (54, 70)
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -170,6 +172,8 @@ async def demo_image(out: Path, fmt: str):
     w, h = config.FORMATS[fmt]
     sub = f"{out.name}.ass"
     write_ass(out.parent / sub, [(0, 5, "DEMO")], fmt)
+    f = out.parent / sub
+    f.write_text(f.read_text("utf-8").replace("{\\fscx92", "{\\an5\\fscx92"), "utf-8")  # ekran o'rtasiga
     await ff("-f", "lavfi", "-i", f"gradients=s={w}x{h}:c0=0x0f4c4a:c1=0xb3263a:n=2:seed={hash(out.name) % 999}", "-vf",
              f"ass={sub}", "-frames:v", "1", "-f", "image2", "-c:v", "png", out.name, cwd=out.parent)
 

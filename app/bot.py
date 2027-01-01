@@ -21,7 +21,7 @@ def kb(*rows):
     return InlineKeyboardMarkup(inline_keyboard=[list(r) for r in rows])
 
 
-def open_btn(text="🎬 Studiyani ochish", hash_=""):
+def open_btn(text="🚀 Boshlash", hash_=""):
     return Btn(text=text, web_app=WebAppInfo(url=config.WEBAPP_URL + "/" + hash_))
 
 
@@ -39,7 +39,8 @@ async def start(m: Message, command: CommandObject):
         "1️⃣ Mavzu yoki o'z matningizni yozasiz\n"
         "2️⃣ AI ssenariy tuzadi, siz uni <b>ko'rib, tahrirlaysiz</b>\n"
         "3️⃣ Tasdiqlaysiz, video shu yerga keladi\n\n"
-        "Ssenariyni ko'rish bepul. Video chiqmasa, pul balansga qaytadi.",
+        "Ssenariyni ko'rish bepul. Video chiqmasa, pul balansga qaytadi.\n\n"
+        "👇 Boshlash uchun pastdagi <b>«🚀 Boshlash»</b> tugmasini bosing.",
         reply_markup=kb([open_btn()], [Btn(text="💳 Balans", callback_data="bal"), Btn(text="📜 Qoidalar", callback_data="rules")]))
 
 
@@ -170,4 +171,4 @@ async def add(m: Message, command: CommandObject, bot: Bot):
 @router.message()
 async def other(m: Message):
     touch(m)
-    await m.answer("Video yasash uchun studiyani oching 👇", reply_markup=kb([open_btn()]))
+    await m.answer("Video yasash uchun pastdagi tugmani bosing 👇", reply_markup=kb([open_btn()]))

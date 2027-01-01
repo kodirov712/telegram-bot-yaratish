@@ -1,6 +1,11 @@
 # Kadr Studio: mavzudan video yasaydigan Telegram bot
 
-## Telefondan o'rnatish (eng oson)
+## Bepul sinov (faqat tugma bosiladi)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/kodirov712/telegram-bot-yaratish)
+
+Faqat sinov uchun: bepul server 15 daqiqa bo'sh tursa uxlaydi (uyg'onishi ~1 daqiqa) va har safar balans hamda tarix **o'chib ketadi**. Mijozlardan pul olish uchun pastdagi doimiy serverdan foydalaning.
+
+## Telefondan doimiy serverga o'rnatish
 Yangi Ubuntu 24.04 serveriga Termius ilovasi bilan `root` bo'lib kiring va shuni qo'ying:
 ```bash
 apt update; apt install -y git; git clone https://github.com/kodirov712/telegram-bot-yaratish bot; bash bot/setup.sh

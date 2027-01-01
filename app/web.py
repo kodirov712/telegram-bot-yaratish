@@ -167,7 +167,7 @@ async def resend(req):
 
 
 def make_app(bot, username):
-    app = web.Application(middlewares=[guard], client_max_size=64 * 1024)
+    app = web.Application(middlewares=[guard], client_max_size=1024 * 1024)
     app["bot"], app["username"] = bot, username
     app.add_routes(routes)
     return app
